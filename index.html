@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Forever Talent Calculator</title>
+<meta name="description" content="Fast, offline-friendly talent calculator for WoW Forever with named, locally saved builds.">
+<link rel="icon" href="img/icons/class_shaman.jpg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>Forever Talents</h1>
+  <nav id="classPicker" class="class-picker" aria-label="Choose class"></nav>
+</header>
+
+<main class="layout">
+  <section class="calc">
+    <div class="summary">
+      <div class="summary-left">
+        <span id="className" class="class-name"></span>
+        <span id="split" class="split"></span>
+      </div>
+      <div class="summary-right">
+        <span>Points left: <b id="pointsLeft">51</b></span>
+        <span>Required level: <b id="reqLevel">–</b></span>
+        <button id="copyLink" type="button" title="Copy a shareable link to this build">Copy link</button>
+        <button id="resetAll" type="button" class="danger">Reset all</button>
+      </div>
+    </div>
+    <div id="trees" class="trees"></div>
+    <p class="hint">Click to add a point · Right-click (or Shift-click / long-press) to remove</p>
+  </section>
+
+  <aside class="builds">
+    <h2>Saved builds</h2>
+    <form id="saveForm" class="save-form">
+      <input id="buildName" type="text" maxlength="60" placeholder="Build name" autocomplete="off" required>
+      <button type="submit" id="saveBtn">Save new</button>
+      <button type="button" id="updateBtn" hidden>Update</button>
+    </form>
+    <div id="currentBuild" class="current-build" hidden></div>
+    <label class="filter"><input id="filterClass" type="checkbox"> Only this class</label>
+    <ul id="buildList" class="build-list"></ul>
+    <p id="emptyMsg" class="empty" hidden>No saved builds yet.</p>
+    <div class="io">
+      <button type="button" id="exportBtn">Export all</button>
+      <button type="button" id="importBtn">Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </aside>
+</main>
+
+<div id="tooltip" class="tooltip" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<footer class="foot">
+  Talent data and icons from <a href="https://www.wowhead.com/forever/talent-calc" rel="noopener">Wowhead</a>, © Blizzard Entertainment.
+  Data version <span id="dataVersion"></span>. Builds are stored only in this browser.
+</footer>
+
+<script src="data/talents.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
