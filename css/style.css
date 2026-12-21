@@ -61,6 +61,7 @@ a { color: #6fb6ff; }
 .tree {
   position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
   background: var(--panel); width: calc(4 * var(--cell) + 3 * var(--gap) + 40px);
+  contain: layout paint; isolation: isolate;
 }
 .tree-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .35; pointer-events: none; }
 .tree-head {
@@ -82,7 +83,7 @@ a { color: #6fb6ff; }
 .talent.available { border-color: var(--green); }
 .talent.partial { border-color: var(--green); box-shadow: 0 0 6px rgba(64,192,64,.6); }
 .talent.maxed { border-color: var(--gold); box-shadow: 0 0 6px rgba(255,209,0,.6); }
-.talent:hover { filter: brightness(1.2); }
+.talent:hover { outline: 1px solid rgba(255,255,255,.7); outline-offset: 1px; }
 .rank {
   position: absolute; right: -8px; bottom: -8px; min-width: 26px; padding: 0 3px;
   font-size: 11px; font-weight: 700; text-align: center; line-height: 15px;
@@ -104,7 +105,7 @@ a { color: #6fb6ff; }
 
 /* tooltip */
 .tooltip {
-  position: fixed; z-index: 100; max-width: 320px; pointer-events: none;
+  position: fixed; left: 0; top: 0; z-index: 100; max-width: 320px; pointer-events: none; will-change: transform;
   background: rgba(10, 12, 26, .96); border: 1px solid #4a5066; border-radius: 6px; padding: 8px 10px;
   box-shadow: 0 4px 16px rgba(0,0,0,.6); font-size: 13px;
 }

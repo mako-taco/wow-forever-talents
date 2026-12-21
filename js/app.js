@@ -117,7 +117,7 @@
   function iconImg(name) {
     const img = new Image();
     img.alt = '';
-    img.loading = 'lazy';
+    img.decoding = 'async';
     img.src = 'img/icons/' + name + '.jpg';
     img.onerror = () => { img.onerror = null; img.src = CDN_ICON + name + '.jpg'; };
     return img;
@@ -232,42 +232,56 @@
     update();
   }
 
+  // Only touch the DOM when a value actually changes, to avoid needless style/paint work.
+  const setText = (node, v) => { v = String(v); if (node.textContent !== v) node.textContent = v; };
+  const setClass = (node, v) => { if (node.className !== v) node.className = v; };
+  let paintedClass = null;
+
   function update() {
     const c = cls();
-    document.documentElement.style.setProperty('--class', c.color);
-    $('#className').textContent = c.name;
-    $('#split').textContent = splitText();
+    if (paintedClass !== state.cls) {
+      // Changing a root CSS variable restyles the whole page, so only do it on class switch.
+      paintedClass = state.cls;
+      document.documentElement.style.setProperty('--class', c.color);
+      setText($('#className'), c.name);
+      document.querySelectorAll('#classPicker button').forEach((b) => b.classList.toggle('active', b.dataset.cls === state.cls));
+    }
+    setText($('#split'), splitText());
     const spent = total();
-    $('#pointsLeft').textContent = MAX_POINTS - spent;
-    $('#reqLevel').textContent = spent ? FIRST_LEVEL - 1 + spent : '–';
-    document.querySelectorAll('#classPicker button').forEach((b) => b.classList.toggle('active', b.dataset.cls === state.cls));
+    setText($('#pointsLeft'), MAX_POINTS - spent);
+    setText($('#reqLevel'), spent ? FIRST_LEVEL - 1 + spent : '–');
 
     const boxes = $('#trees').children;
+    const addable = c.trees.map((tree) => tree.talents.map(canAdd));
     c.trees.forEach((tree, ti) => {
-      boxes[ti]._pts.textContent = treeTotal(ti);
+      setText(boxes[ti]._pts, treeTotal(ti));
       for (const t of tree.talents) {
         const { node, rank } = talentEls[ti][t.index];
         const r = state.ranks[ti][t.index];
-        const add = canAdd(t);
-        node.className = 'talent ' + (r >= t.max ? 'maxed' : r > 0 ? 'partial' : add ? 'available' : 'locked');
-        rank.textContent = r + '/' + t.max;
+        setClass(node, 'talent ' + (r >= t.max ? 'maxed' : r > 0 ? 'partial' : addable[ti][t.index] ? 'available' : 'locked'));
+        setText(rank, r + '/' + t.max);
       }
     });
     for (const a of arrowEls) {
       const t = a.talent;
-      const on = state.ranks[t.tree][t.index] > 0 || canAdd(t);
-      a.parts.forEach((p) => p.classList.toggle('on', on));
+      const on = state.ranks[t.tree][t.index] > 0 || addable[t.tree][t.index];
+      if (a.on !== on) { a.on = on; a.parts.forEach((p) => p.classList.toggle('on', on)); }
     }
-    document.title = `${c.name} ${splitText().replace(/ /g, '')} – Forever Talents`;
+    const title = `${c.name} ${splitText().replace(/ /g, '')} – Forever Talents`;
+    if (document.title !== title) document.title = title;
     renderCurrentBuild();
     if (hoverTalent) showTooltip(hoverTalent);
   }
 
+  // URL and localStorage writes are batched: rapid clicking only writes once it settles.
+  let saveTimer = null;
   function changed() {
     update();
-    persistLast();
-    writeHash();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushSave, 250);
   }
+  function flushSave() { clearTimeout(saveTimer); saveTimer = null; persistLast(); writeHash(); }
+  window.addEventListener('pagehide', () => { if (saveTimer) flushSave(); });
 
   // ---------- interaction ----------
   let hoverTalent = null;
@@ -344,19 +358,25 @@
     if (canRemove(t)) tip.appendChild(el('div', 'tt-action tt-remove', touch ? 'Long-press to unlearn' : 'Right-click to unlearn'));
 
     tip.hidden = false;
+    tipSize = { w: tip.offsetWidth, h: tip.offsetHeight }; // measure once per content change
     if (anchor) {
       const rect = anchor.getBoundingClientRect();
       positionTooltip(rect.right, rect.top);
-    }
+    } else if (tipPos) positionTooltip(tipPos.x, tipPos.y);
   }
+  // Mouse moves are coalesced to one transform write per animation frame.
+  let tipSize = { w: 0, h: 0 }, tipPos = null, tipFrame = 0;
   function positionTooltip(x, y) {
-    const pad = 14;
-    const w = tip.offsetWidth, h = tip.offsetHeight;
-    let left = x + pad, top = y + pad;
-    if (left + w > window.innerWidth - 4) left = Math.max(4, x - w - pad);
-    if (top + h > window.innerHeight - 4) top = Math.max(4, window.innerHeight - h - 4);
-    tip.style.left = left + 'px';
-    tip.style.top = top + 'px';
+    tipPos = { x, y };
+    if (tipFrame) return;
+    tipFrame = requestAnimationFrame(() => {
+      tipFrame = 0;
+      const pad = 14, { w, h } = tipSize, { x, y } = tipPos;
+      let left = x + pad, top = y + pad;
+      if (left + w > window.innerWidth - 4) left = Math.max(4, x - w - pad);
+      if (top + h > window.innerHeight - 4) top = Math.max(4, window.innerHeight - h - 4);
+      tip.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+    });
   }
   function hideTooltip() { tip.hidden = true; }
   document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !e.target.closest('.talent')) hideTooltip(); });
