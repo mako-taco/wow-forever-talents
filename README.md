@@ -1,5 +1,7 @@
 # Forever Talents
 
+**[Open the calculator](https://mako-taco.github.io/wow-forever-talents/)**
+
 A fast, lightweight talent calculator for **WoW Forever**. It's a static site with no build step, no framework and no ads, and once loaded it works offline.
 
 - All 9 classes, with talent data taken from Wowhead's WoW Forever calculator
@@ -46,4 +48,4 @@ tools/              data updater
 
 ## Credits
 
-Talent data comes from [Wowhead](https://www.wowhead.com/forever/talent-calc). Icons and artwork are © Blizzard Entertainment. This is a fan project and is not affiliated with Blizzard or Wowhead.
+Talent data, icons and artwork are © Blizzard Entertainment. This is a fan project and is not affiliated with Blizzard.
